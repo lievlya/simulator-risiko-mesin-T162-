@@ -38,10 +38,10 @@ st.markdown("""
             margin-bottom: 20px;
         }
     </style>
-""", unsafe_allowed_html=True)
+""", unsafe_allow_html=True) # <-- Perbaikan di sini (allow)
 
 # ==========================================
-# 1. LOAD MODEL & SCALER (Membaca dari folder models)
+# 1. LOAD MODEL & SCALER
 # ==========================================
 model_ml = joblib.load('models/model_risiko_v1.joblib')
 scaler = joblib.load('models/scaler_risiko_v1.joblib')
@@ -49,21 +49,21 @@ scaler = joblib.load('models/scaler_risiko_v1.joblib')
 # ==========================================
 # 2. HEADER UTAMA
 # ==========================================
-st.markdown("<h1 style='text-align: center; color: #1e3d59;'>⚙️ Simulator Sistem Cerdas Terintegrasi (T162)</h1>", unsafe_allowed_html=True)
-st.markdown("<p style='text-align: center; color: #17b890; font-size: 1.2rem; font-weight: 500;'>Sintesis Akhir: Machine Learning • Explainable AI • Decision Making Matrix</p>", unsafe_allowed_html=True)
+st.markdown("<h1 style='text-align: center; color: #1e3d59;'>⚙️ Simulator Sistem Cerdas Terintegrasi (T162)</h1>", unsafe_allow_html=True)
+st.markdown("<p style='text-align: center; color: #17b890; font-size: 1.2rem; font-weight: 500;'>Sintesis Akhir: Machine Learning • Explainable AI • Decision Making Matrix</p>", unsafe_allow_html=True)
 st.markdown("---")
 
 # ==========================================
 # 3. SIDEBAR CONTROLS
 # ==========================================
-st.sidebar.markdown("<h2 style='color: #1e3d59;'>🎛️ Panel Kontrol Sensor</h2>", unsafe_allowed_html=True)
+st.sidebar.markdown("<h2 style='color: #1e3d59;'>🎛️ Panel Kontrol Sensor</h2>", unsafe_allow_html=True)
 st.sidebar.write("Sesuaikan parameter di bawah untuk analisis skenario *What-If*.")
 
 suhu_input = st.sidebar.slider("Suhu Operasional Mesin (°C)", 10, 150, 85)
 getaran_input = st.sidebar.slider("Tingkat Getaran Mesin (mm/s)", 0, 30, 7)
 
 st.sidebar.markdown("---")
-st.sidebar.markdown("<h3 style='color: #1e3d59;'>💰 Faktor Manajemen</h3>", unsafe_allowed_html=True)
+st.sidebar.markdown("<h3 style='color: #1e3d59;'>💰 Faktor Manajemen</h3>", unsafe_allow_html=True)
 biaya_perbaikan = st.sidebar.number_input("Estimasi Biaya Perbaikan ($)", min_value=100, max_value=5000, value=1200)
 
 execute_btn = st.sidebar.button("Jalankan Sintesis Sistem")
@@ -85,8 +85,8 @@ if execute_btn:
     col1, col2 = st.columns([1, 1], gap="large")
 
     with col1:
-        st.markdown("<div class='card'>", unsafe_allowed_html=True)
-        st.markdown("<h3 style='color: #1e3d59;'>1. Prediksi Objektif & Transparansi (ML & XAI)</h3>", unsafe_allowed_html=True)
+        st.markdown("<div class='card'>", unsafe_allow_html=True)
+        st.markdown("<h3 style='color: #1e3d59;'>1. Prediksi Objektif & Transparansi (ML & XAI)</h3>", unsafe_allow_html=True)
         
         if prediksi_risiko > 50:
             st.error(f"🚨 **Skor Risiko Tinggi:** {prediksi_risiko:.2f}")
@@ -101,11 +101,11 @@ if execute_btn:
         shap.plots.waterfall(shap_values[0], show=False)
         plt.tight_layout()
         st.pyplot(fig)
-        st.markdown("</div>", unsafe_allowed_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
 
     with col2:
-        st.markdown("<div class='card'>", unsafe_allowed_html=True)
-        st.markdown("<h3 style='color: #1e3d59;'>2. Rekomendasi Keputusan Preskriptif (MCDM)</h3>", unsafe_allowed_html=True)
+        st.markdown("<div class='card'>", unsafe_allowed_html=True) # Streamlit div custom dibebaskan
+        st.markdown("<h3 style='color: #1e3d59;'>2. Rekomendasi Keputusan Preskriptif (MCDM)</h3>", unsafe_allow_html=True)
         st.write("Mengintegrasikan prediksi risiko dinamis ke dalam matriks pembobotan SAW (Bobot: 70% Risiko, 30% Biaya).")
         
         matriks_x = np.array([
@@ -125,8 +125,8 @@ if execute_btn:
         st.dataframe(df_hasil.style.format({'Skor Preferensi': '{:.4f}'}), use_container_width=True)
         
         rekomendasi_terbaik = df_hasil.iloc[0]['Alternatif Tindakan']
-        st.markdown(f"<div style='background-color: #e8f5e9; padding: 15px; border-left: 5px solid #2e7d32; border-radius: 4px; font-weight: bold; color: #1b5e20;'>🥇 Rekomendasi Optimal: {rekomendasi_terbaik}</div>", unsafe_allowed_html=True)
-        st.markdown("</div>", unsafe_allowed_html=True)
+        st.markdown(f"<div style='background-color: #e8f5e9; padding: 15px; border-left: 5px solid #2e7d32; border-radius: 4px; font-weight: bold; color: #1b5e20;'>🥇 Rekomendasi Optimal: {rekomendasi_terbaik}</div>", unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
 
 else:
     st.info("💡 **Silakan sesuaikan parameter pada panel kontrol sensor di sebelah kiri, lalu klik tombol 'Jalankan Sintesis Sistem' untuk memulai simulasi.**")
@@ -134,5 +134,5 @@ else:
 # ==========================================
 # 6. FOOTER (Ethical Audit)
 # ==========================================
-st.markdown("<br><br>", unsafe_allowed_html=True)
-st.markdown("<div style='background-color: #eddcd2; padding: 15px; border-radius: 8px; font-size: 0.85rem; color: #6c757d; text-align: justify;'><b>Dokumentasi Audit Etika & Batas Validitas Sistem (UAS Standard):</b> Simulator ini mengimplementasikan konsep <i>hybrid simulation</i> yang menjembatani data-driven forecasting (ML) dan knowledge-driven decision making (SPK). Evaluasi etika privasi telah dipenuhi dengan meniadakan data sensitif PII (Personally Identifiable Information) pada layer produksi demi kepatuhan terhadap regulasi perlindungan data.</div>", unsafe_allowed_html=True)
+st.markdown("<br><br>", unsafe_allow_html=True)
+st.markdown("<div style='background-color: #eddcd2; padding: 15px; border-radius: 8px; font-size: 0.85rem; color: #6c757d; text-align: justify;'><b>Dokumentasi Audit Etika & Batas Validitas Sistem (UAS Standard):</b> Simulator ini mengimplementasikan konsep <i>hybrid simulation</i> yang menjembatani data-driven forecasting (ML) dan knowledge-driven decision making (SPK). Evaluasi etika privasi telah dipenuhi dengan meniadakan data sensitif PII (Personally Identifiable Information) pada layer produksi demi kepatuhan terhadap regulasi perlindungan data.</div>", unsafe_allow_html=True)
