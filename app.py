@@ -78,10 +78,15 @@ if suhu_input > 120 or suhu_input < 10:
 # 5. AREA DASHBOARD UTAMA
 # ==========================================
 if execute_btn:
+    # 1. Perhitungan Data Pipeline
     data_baru = np.array([[suhu_input, getaran_input]])
     data_baru_scaled = scaler.transform(data_baru)
     prediksi_risiko = model_ml.predict(data_baru_scaled)[0]
 
+    # Mengubah data scaled menjadi DataFrame agar SHAP otomatis membaca nama fiturnya
+    X_df = pd.DataFrame(data_baru_scaled, columns=["Suhu_Mesin", "Getaran_Mesin"])
+
+    # Menggunakan Layout Kolom (Kiri: Hasil ML & XAI, Kanan: Hasil SPK/MCDM)
     col1, col2 = st.columns([1, 1], gap="large")
 
     with col1:
@@ -94,8 +99,10 @@ if execute_btn:
             st.success(f"✅ **Skor Risiko Stabil:** {prediksi_risiko:.2f}")
 
         st.write("**Analisis Kontribusi Variabel (SHAP Waterfall):**")
-        explainer = shap.Explainer(model_ml, feature_names=["Suhu_Mesin", "Getaran_Mesin"])
-        shap_values = explainer(data_baru_scaled)
+        
+        # PERBAIKAN SHAP: Menggunakan fungsi predict dan data baseline nol
+        explainer = shap.Explainer(model_ml.predict, np.array([[0.0, 0.0]]))
+        shap_values = explainer(X_df)
         
         fig, ax = plt.subplots(figsize=(6, 3.5))
         shap.plots.waterfall(shap_values[0], show=False)
@@ -104,10 +111,11 @@ if execute_btn:
         st.markdown("</div>", unsafe_allow_html=True)
 
     with col2:
-        st.markdown("<div class='card'>", unsafe_allowed_html=True) # Streamlit div custom dibebaskan
+        st.markdown("<div class='card'>", unsafe_allow_html=True)
         st.markdown("<h3 style='color: #1e3d59;'>2. Rekomendasi Keputusan Preskriptif (MCDM)</h3>", unsafe_allow_html=True)
         st.write("Mengintegrasikan prediksi risiko dinamis ke dalam matriks pembobotan SAW (Bobot: 70% Risiko, 30% Biaya).")
         
+        # Logika SAW
         matriks_x = np.array([
             [prediksi_risiko * 0.8, biaya_perbaikan * 0.3],
             [prediksi_risiko * 0.2, biaya_perbaikan * 1.0]
